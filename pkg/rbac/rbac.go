@@ -332,7 +332,7 @@ func NewSkipper(basePath string) (func(echo.Context) bool, error) {
 		return nil, err
 	}
 	return func(c echo.Context) bool {
-		return slices.Contains(skipPaths, c.Request().URL.Path)
+		return slices.Contains(skipPaths, c.Path())
 	}, nil
 }
 

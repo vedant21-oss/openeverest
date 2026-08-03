@@ -1,10 +1,14 @@
 package rbac
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/labstack/echo/v4"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGetScopeValues(t *testing.T) {
@@ -66,3 +70,20 @@ func TestGetScopeValues(t *testing.T) {
 		})
 	}
 }
+
+func TestNewSkipper(t *testing.T) {
+	t.Parallel()
+	skipper, err := NewSkipper("")
+	require.NoError(t, err)
+	require.NotNil(t, skipper)
+
+	e := echo.New()
+	req := httptest.NewRequest(http.MethodGet, "/v1/namespaces/default/database-engines", nil)
+	rec := httptest.NewRecorder()
+	c := e.NewContext(req, rec)
+	c.SetPath("/v1/namespaces/:namespace/database-engines")
+
+	// Verify skipper evaluates without panic using matched route pattern c.Path()
+	_ = skipper(c)
+}
+
